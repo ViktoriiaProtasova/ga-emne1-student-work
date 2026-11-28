@@ -1,10 +1,35 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Title</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-</body>
-</html>
+{% block title %}All stays{% endblock %}
+
+{% block content %}
+    <h2>All stays</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Pet</th>
+                <th>Owner</th>
+                <th>Room</th>
+                <th>Check-in</th>
+                <th>Check-out</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for stay in stays %}
+                <tr>
+                    <td>{{ stay.pet_name }}</td>
+                    <td>{{ stay.owner_name }}</td>
+                    <td>{{ stay.room_number }}</td>
+                    <td>{{ stay.check_in }}</td>
+                    <td>{{ stay.check_out }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">No stays found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
