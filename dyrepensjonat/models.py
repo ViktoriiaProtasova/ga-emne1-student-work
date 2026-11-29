@@ -9,6 +9,7 @@ class Stay:
         """Henter alle opphold med informasjon om dyr, eier og rom."""
         sql = (
             "SELECT pets.name AS pet_name, "
+            "species, "
             "owners.name AS owner_name, "
             "rooms.room_number, "
             "stays.stay_id, "
@@ -28,6 +29,7 @@ class Stay:
         sql = (
             "SELECT pets.pet_id, "
             "pets.name AS pet_name, "
+            "species, "
             "owners.name AS owner_name "
             "FROM pets "
             "JOIN owners ON pets.owner_id = owners.owner_id "
