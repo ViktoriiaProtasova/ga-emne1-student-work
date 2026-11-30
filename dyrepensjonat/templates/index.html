@@ -25,8 +25,8 @@
                     <td>{{ stay.species }}</td>
                     <td>{{ stay.owner_name }}</td>
                     <td>{{ stay.room_number }}</td>
-                    <td>{{ stay.check_in }}</td>
-                    <td>{{ stay.check_out }}</td>
+                    <td>{{ stay.check_in.strftime('%d.%m.%Y') }}</td>
+                    <td>{{ stay.check_out.strftime('%d.%m.%Y') }}</td>
                 <td>
                   <div class="d-grid gap-2 d-md-flex justify-content-center">
   <a href="{{ url_for('edit_stay', stay_id=stay.stay_id) }}" class="btn btn-outline-success">
@@ -42,7 +42,7 @@
                 </tr>
             {% else %}
                 <tr>
-                    <td colspan="6">No stays found.</td>
+                    <td colspan="7">No stays found.</td>
                 </tr>
             {% endfor %}
         </tbody>

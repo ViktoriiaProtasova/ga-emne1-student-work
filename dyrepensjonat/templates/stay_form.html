@@ -3,12 +3,8 @@
 
         <div class="mb-3">
             <label for="pet_id" class="form-label">Pet</label>
-        {% if errors and errors.get("pet_id") %}
-            <p class="text-danger small">{{ errors.pet_id }}</p>
-            {% endif %}
             <select id="pet_id" name="pet_id" class="form-select" required>
                 <option value="">Select a pet</option>
-
                 {% for pet in pets %}
                     <option value="{{ pet.pet_id }}"
     {% if pet_id|string == pet.pet_id|string %}selected{% endif %}>
@@ -16,16 +12,15 @@
 </option>
                 {% endfor %}
             </select>
+        {% if errors and errors.get("pet_id") %}
+            <p class="text-danger small">{{ errors.pet_id }}</p>
+            {% endif %}
         </div>
 
         <div>
             <label for="room_id" class="form-label">Room</label>
-            {% if errors and errors.get("room_id") %}
-            <p class="text-danger small">{{ errors.room_id }}</p>
-            {% endif %}
             <select id="room_id" name="room_id" class="form-select" required>
                 <option value="">Select a room</option>
-
                 {% for room in rooms %}
                     <option value="{{ room.room_id }}"
     {% if room_id|string == room.room_id|string %}selected{% endif %}>
@@ -33,24 +28,27 @@
 </option>
                 {% endfor %}
             </select>
+        {% if errors and errors.get("room_id") %}
+            <p class="text-danger small">{{ errors.room_id }}</p>
+            {% endif %}
         </div>
 
         <div>
             <label for="check_in" class="form-label">Check-in</label>
-            {% if errors and errors.get("check_in") %}
-            <p class="text-danger small">{{ errors.check_in }}</p>
-            {% endif %}
             <input type="date" id="check_in"
                    name="check_in" value="{{ check_in|default('') }}" class="form-control" required>
+          {% if errors and errors.get("check_in") %}
+            <p class="text-danger small">{{ errors.check_in }}</p>
+            {% endif %}
         </div>
 
         <div>
             <label for="check_out" class="form-label">Check-out</label>
-            {% if errors and errors.get("check_out") %}
-            <p class="text-danger small">{{ errors.check_out }}</p>
-            {% endif %}
             <input type="date" id="check_out"
                    name="check_out" value="{{ check_out|default('') }}" class="form-control" required>
+          {% if errors and errors.get("check_out") %}
+            <p class="text-danger small">{{ errors.check_out }}</p>
+            {% endif %}
         </div>
             {% if errors and errors.get("unavailable_date") %}
             <div class="alert alert-danger">
@@ -58,7 +56,7 @@
     </div>
             {% endif %}
             {% if errors and errors.get("database") %}
-            <p class="text-danger small">{{ errors.database }}</p>
+             <div class="alert alert-danger">{{ errors.database }}</div>
             {% endif %}
 
         <div class="d-flex gap-2 mt-4">

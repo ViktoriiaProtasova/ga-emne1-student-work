@@ -159,3 +159,8 @@ def stay_delete(stay_id):
         return redirect(url_for("index"), code=303)
 
     return "Unable to delete stay.", 500
+
+
+# Starter Flask-applikasjonen ved direkte kjøring av app.py
+if __name__ == "__main__":
+    app.run()
