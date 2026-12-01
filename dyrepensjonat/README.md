@@ -187,7 +187,7 @@ eller lagring håndteres med generelle feilmeldinger og HTTP 500. Tekniske MySQL
 
 ## Testing
 
-Jeg gjennomførte manuelle tester av applikasjonen 30.11.2026 og 01.12.2026.
+Jeg gjennomførte manuelle tester av applikasjonen.
 Totalt ble 31 tester gjennomført med forventet resultat.
 De fem siste testene kontrollerte visning av døgnpris og beregning av totalpris.
 
