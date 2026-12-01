@@ -12,9 +12,11 @@ class Stay:
             "species, "
             "owners.name AS owner_name, "
             "rooms.room_number, "
+            "rooms.daily_rate, "
             "stays.stay_id, "
             "stays.check_in, "
-            "stays.check_out "
+            "stays.check_out, "
+            "rooms.daily_rate * DATEDIFF(stays.check_out, stays.check_in) AS total_cost "
             "FROM pets "
             "JOIN stays ON pets.pet_id = stays.pet_id "
             "JOIN owners ON pets.owner_id = owners.owner_id "
@@ -41,7 +43,7 @@ class Stay:
     def get_rooms(self):
         """Henter alle rom."""
         sql = (
-            "SELECT room_id, room_number, room_type "
+            "SELECT room_id, room_number, room_type, daily_rate "
             "FROM rooms "
             "ORDER BY room_number;"
         )

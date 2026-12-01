@@ -135,12 +135,12 @@ virkelige `.env`-filen skal ikke legges i Git eller innleveringsarkivet.
 
 ### CRUD og brukergrensesnitt
 
-| Metode    | Rute                          | Funksjon                                                                |
-|-----------|-------------------------------|-------------------------------------------------------------------------|
-| GET       | `/`                           | Viser alle opphold med dyr, art, eier, rom og datoer ved hjelp av JOIN. |
-| GET, POST | `/stays/add`                  | Viser skjema og registrerer nye opphold.                                |
-| GET, POST | `/stays/edit/<int:stay_id>`   | Henter og oppdaterer et eksisterende opphold.                           |
-| POST      | `/stays/delete/<int:stay_id>` | Sletter et opphold etter bekreftelse i nettleseren.                     |
+| Metode    | Rute                          | Funksjon                                                                                     |
+|-----------|-------------------------------|----------------------------------------------------------------------------------------------|
+| GET       | `/`                           | Viser alle opphold med dyr, art, eier, rom, datoer, døgnpris og totalpris ved hjelp av JOIN. |
+| GET, POST | `/stays/add`                  | Viser skjema og registrerer nye opphold.                                                     |
+| GET, POST | `/stays/edit/<int:stay_id>`   | Henter og oppdaterer et eksisterende opphold.                                                |
+| POST      | `/stays/delete/<int:stay_id>` | Sletter et opphold etter bekreftelse i nettleseren.                                          |
 
 Ved registrering sender nettleseren skjemadata til Flask. Ruten validerer dataene og kaller `Stay.add_stay()`, som
 bruker `DatabaseConnection.command()` til å utføre INSERT. Ved vellykket lagring returneres en 303-redirect til
@@ -150,6 +150,19 @@ Jinja2-malene arver felles layout fra `base.html`. Registrering og redigering de
 duplisering. Datoer vises som DD.MM.YYYY i oversikten, mens datoformatet i HTML-skjemaet følger ISO-formatet. Bootstrap
 5.3.3 brukes til styling og er lagt opp til å lastes lokalt. Jinja2-malene er ekskludert fra Prettier fordi automatisk
 formatering førte til feil i malene.
+
+### Prisberegning
+
+Oversikten viser både døgnpris og totalpris for hvert opphold.
+Døgnprisen vises også i romlisten ved registrering og redigering av opphold.
+
+Totalprisen beregnes direkte i SQL-spørringen i `get_stays()` ved hjelp av funksjonen `DATEDIFF()`.
+
+**Totalpris = antall døgn × døgnpris.**
+
+Avreisedagen regnes ikke med i prisen.
+Totalprisen lagres ikke som et eget felt i databasen, men beregnes på nytt når oversikten lastes.
+Ved endring av rom eller datoer oppdateres derfor totalprisen automatisk.
 
 ### Validering og feilhåndtering
 
@@ -174,38 +187,46 @@ eller lagring håndteres med generelle feilmeldinger og HTTP 500. Tekniske MySQL
 
 ## Testing
 
-Jeg gjennomførte manuelle tester av applikasjonen 30.11.2026. Tabellen oppsummerer de rapporterte resultatene. Ved test
-av backend-validering ble `required` midlertidig fjernet og deretter lagt tilbake. Feil ved lagring ble simulert separat
-fra reelle tilkoblingsfeil.
+Jeg gjennomførte manuelle tester av applikasjonen 30.11.2026 og 01.12.2026.
+Totalt ble 31 tester gjennomført med forventet resultat.
+De fem siste testene kontrollerte visning av døgnpris og beregning av totalpris.
 
-| Nr. | Test                                      | Forventet resultat                 | Faktisk resultat |
-|----:|-------------------------------------------|------------------------------------|------------------|
-|   1 | Oppstart av Flask                         | Serveren starter uten debug.       | Som forventet.   |
-|   2 | READ                                      | Opphold vises med relaterte data.  | Som forventet.   |
-|   3 | CREATE                                    | Gyldig opphold lagres og vises.    | Som forventet.   |
-|   4 | UPDATE                                    | Endrede datoer vises i oversikten. | Som forventet.   |
-|   5 | Redigering uten endringer                 | Tilbake til oversikten.            | Som forventet.   |
-|   6 | Avbryt sletting                           | Oppholdet beholdes.                | Som forventet.   |
-|   7 | Bekreft sletting                          | Oppholdet fjernes.                 | Som forventet.   |
-|   8 | Overlapp innenfor eksisterende periode    | Avvises.                           | Som forventet.   |
-|   9 | Overlapp ved starten av perioden          | Avvises.                           | Som forventet.   |
-|  10 | Overlapp ved slutten av perioden          | Avvises.                           | Som forventet.   |
-|  11 | Ny periode omslutter eksisterende periode | Avvises.                           | Som forventet.   |
-|  12 | Identiske perioder i samme rom            | Avvises.                           | Som forventet.   |
-|  13 | Avreise på neste ankomstdag               | Tillates.                          | Som forventet.   |
-|  14 | Ankomst på forrige avreisedag             | Tillates.                          | Som forventet.   |
-|  15 | MySQL stoppes i Docker                    | Forståelig feilmelding.            | Som forventet.   |
-|  16 | Feil databasenavn i `.env`                | Tilkobling feiler etter omstart.   | Som forventet.   |
-|  17 | Simulert mislykket lagring                | Feilmelding i skjemaet.            | Som forventet.   |
-|  18 | Alle felt tomme                           | Valideringsfeil.                   | Som forventet.   |
-|  19 | Kjæledyr ikke valgt                       | Valideringsfeil.                   | Som forventet.   |
-|  20 | Rom ikke valgt                            | Valideringsfeil.                   | Som forventet.   |
-|  21 | Ankomstdato mangler                       | Valideringsfeil.                   | Som forventet.   |
-|  22 | Avreisedato mangler                       | Valideringsfeil.                   | Som forventet.   |
-|  23 | Avreise før ankomst                       | Avvises.                           | Som forventet.   |
-|  24 | Like ankomst- og avreisedatoer            | Avvises.                           | Som forventet.   |
-|  25 | Samme periode i ulike rom for ulike dyr   | Tillates.                          | Som forventet.   |
-|  26 | Redigering av ukjent ID                   | Feilmelding om manglende opphold.  | Som forventet.   |
+Ved test av backend-validering ble `required` midlertidig fjernet og deretter lagt tilbake.
+Feil ved lagring ble simulert separat fra reelle tilkoblingsfeil.
+
+| Nr. | Test                                           | Forventet resultat                 | Faktisk resultat |
+|----:|------------------------------------------------|------------------------------------|------------------|
+|   1 | Oppstart av Flask                              | Serveren starter uten debug.       | Som forventet.   |
+|   2 | READ                                           | Opphold vises med relaterte data.  | Som forventet.   |
+|   3 | CREATE                                         | Gyldig opphold lagres og vises.    | Som forventet.   |
+|   4 | UPDATE                                         | Endrede datoer vises i oversikten. | Som forventet.   |
+|   5 | Redigering uten endringer                      | Tilbake til oversikten.            | Som forventet.   |
+|   6 | Avbryt sletting                                | Oppholdet beholdes.                | Som forventet.   |
+|   7 | Bekreft sletting                               | Oppholdet fjernes.                 | Som forventet.   |
+|   8 | Overlapp innenfor eksisterende periode         | Avvises.                           | Som forventet.   |
+|   9 | Overlapp ved starten av perioden               | Avvises.                           | Som forventet.   |
+|  10 | Overlapp ved slutten av perioden               | Avvises.                           | Som forventet.   |
+|  11 | Ny periode omslutter eksisterende periode      | Avvises.                           | Som forventet.   |
+|  12 | Identiske perioder i samme rom                 | Avvises.                           | Som forventet.   |
+|  13 | Avreise på neste ankomstdag                    | Tillates.                          | Som forventet.   |
+|  14 | Ankomst på forrige avreisedag                  | Tillates.                          | Som forventet.   |
+|  15 | MySQL stoppes i Docker                         | Forståelig feilmelding.            | Som forventet.   |
+|  16 | Feil databasenavn i `.env`                     | Tilkobling feiler etter omstart.   | Som forventet.   |
+|  17 | Simulert mislykket lagring                     | Feilmelding i skjemaet.            | Som forventet.   |
+|  18 | Alle felt tomme                                | Valideringsfeil.                   | Som forventet.   |
+|  19 | Kjæledyr ikke valgt                            | Valideringsfeil.                   | Som forventet.   |
+|  20 | Rom ikke valgt                                 | Valideringsfeil.                   | Som forventet.   |
+|  21 | Ankomstdato mangler                            | Valideringsfeil.                   | Som forventet.   |
+|  22 | Avreisedato mangler                            | Valideringsfeil.                   | Som forventet.   |
+|  23 | Avreise før ankomst                            | Avvises.                           | Som forventet.   |
+|  24 | Like ankomst- og avreisedatoer                 | Avvises.                           | Som forventet.   |
+|  25 | Samme periode i ulike rom for ulike dyr        | Tillates.                          | Som forventet.   |
+|  26 | Redigering av ukjent ID                        | Feilmelding om manglende opphold.  | Som forventet.   |
+|  27 | Døgnpris i registrerings- og redigeringsskjema | 450.00 / 550.00 NOK                | Som forventet.   |
+|  28 | Opphold på ett døgn                            | 450.00 NOK                         | 450.00 NOK       |
+|  29 | Opphold på fem døgn                            | 2250.00 NOK                        | 2250.00 NOK      |
+|  30 | Endring fra fem til sju døgn                   | 3150.00 NOK                        | 3150.00 NOK      |
+|  31 | Endring til rom med høyere døgnpris            | 3850.00 NOK                        | 3850.00 NOK      |
 
 Testene 18–26 ble bekreftet samlet. HTTP-statuskoder er ikke dokumentert med separate målinger.
 
@@ -220,6 +241,8 @@ Testene 18–26 ble bekreftet samlet. HTTP-statuskoder er ikke dokumentert med s
 - Applikasjonen har ikke innlogging, tilgangsstyring eller CSRF-beskyttelse. Dette bør innføres før offentlig bruk.
 - Flask sin innebygde utviklingsserver bør erstattes av en produksjonsserver. Jeg ville også lagt til automatiserte
   tester og bedre logging.
+- Totalprisen beregnes ut fra rommets gjeldende døgnpris. I en produksjonsløsning ville jeg lagret prisen på
+  bestillingstidspunktet for å bevare historiske priser.
 
 ## Refleksjon over bruk av KI
 
@@ -236,6 +259,9 @@ Jeg vurderte forslagene underveis og valgte blant annet å bruke én modellklass
 klasser for dyr og rom. Jeg valgte også `.env` for tilkoblingsinnstillinger og Bootstrap for brukergrensesnittet. Jeg
 brukte en vanlig løkke for å kontrollere endringer ved redigering, fremfor en løsning med `all()` som jeg ikke hadde
 lært. Jeg beholdt omdirigering uten ekstra melding når et opphold redigeres uten endringer.
+
+Jeg utvidet også applikasjonen på eget initiativ med visning av døgnpris og beregning av totalpris for opphold.
+Jeg implementerte beregningen ved hjelp av SQL-funksjonen DATEDIFF () og brukte deretter KI til å gjennomgå løsningen.
 
 KI-forslagene måtte kontrolleres. Under refaktoreringen av valideringen ble håndteringen av skjemaverdier først utelatt
 i et forslag. Jeg oppdaget dette og tok det opp slik at løsningen kunne korrigeres. KI misforstod også først problemet

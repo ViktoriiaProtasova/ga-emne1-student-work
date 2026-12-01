@@ -24,7 +24,7 @@
                 {% for room in rooms %}
                     <option value="{{ room.room_id }}"
     {% if room_id|string == room.room_id|string %}selected{% endif %}>
-    {{ room.room_number }} - {{ room.room_type }}
+    {{ room.room_number }} - {{ room.room_type }} ({{ room.daily_rate }} NOK/day)
 </option>
                 {% endfor %}
             </select>
