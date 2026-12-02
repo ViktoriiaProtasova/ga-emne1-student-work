@@ -148,8 +148,8 @@ oversikten, som henter oppdaterte data fra databasen.
 
 Jinja2-malene arver felles layout fra `base.html`. Registrering og redigering deler `stay_form.html` for å unngå
 duplisering. Datoer vises som DD.MM.YYYY i oversikten, mens datoformatet i HTML-skjemaet følger ISO-formatet. Bootstrap
-5.3.3 brukes til styling og er lagt opp til å lastes lokalt. Jinja2-malene er ekskludert fra Prettier fordi automatisk
-formatering førte til feil i malene.
+5.3.3 brukes til styling og lastes lokalt fra prosjektets static-mappe. Jinja2-malene er ekskludert fra Prettier fordi
+automatisk formatering førte til feil i malene.
 
 ### Prisberegning
 
