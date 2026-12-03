@@ -1,5 +1,7 @@
 -- Oppgave 1 – Opprett database og implementer datamodellen
 
+-- https://drive.google.com/file/d/1mASiiO5UoqMO5Wvl-bq15uf5a0Lf7amz/view?usp=sharing
+
 
 DROP DATABASE IF EXISTS dyrepensjonat;
 
